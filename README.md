@@ -1,252 +1,137 @@
-# Price Auditor 🎯
+# GATA — Global Arbitrage Travel Architect
 
-A full-stack Chrome Extension that detects price discrimination by scraping URLs using multiple residential proxies and user agents.
+A full-stack web dashboard that detects flight and hotel price discrimination across regions, finds the cheapest booking location, and generates an AI-powered itinerary using Gemini.
 
-## 📋 Project Structure
+## Project Structure
 
 ```
-price-auditor/
+DeltaAuditor/
 ├── backend/              # FastAPI backend
-│   ├── main.py          # Core audit logic
+│   ├── main.py           # Core scraping, pricing, and Gemini logic
 │   ├── requirements.txt  # Python dependencies
-│   └── .env.example      # Environment variables template
-├── extension/           # Chrome Extension (Manifest V3)
+│   └── .env              # Environment variables (not committed)
+├── frontend/             # React + Vite dashboard
 │   ├── src/
-│   │   ├── App.tsx      # Main React component
-│   │   ├── components/
-│   │   │   └── SidePanel.tsx  # Side panel UI
-│   │   ├── background.ts      # Service worker
-│   │   └── sidepanel.html     # HTML entry point
-│   ├── manifest.json    # Chrome extension manifest
-│   ├── package.json     # Node dependencies
-│   ├── vite.config.ts   # Vite configuration
+│   │   ├── App.tsx       # Main dashboard UI
+│   │   ├── main.tsx      # Entry point
+│   │   └── index.css     # Global styles
+│   ├── package.json
+│   ├── vite.config.ts
 │   └── tailwind.config.js
-├── shared/              # Shared TypeScript schemas
-│   └── schemas.ts       # API interfaces
-├── scripts/             # Apify actor scripts
-│   └── apify_actor.js   # Playwright crawler blueprint
-└── README.md
+├── shared/               # Shared TypeScript schemas
+│   └── schemas.ts        # API interfaces used by frontend and backend
+└── scripts/              # Utility scripts
 ```
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
-- Python 3.8+
-- Node.js 16+
-- Chrome/Chromium browser
-- Apify account (for scraping)
+- Python 3.10+
+- Node.js 18+
+- Apify account (for scraping Google Flights & Hotels)
+- Google Gemini API key (for AI itinerary generation)
 
-### Backend Setup
+### Backend
 
-1. **Install Python dependencies**
-   ```bash
-   cd backend
-   pip install -r requirements.txt
-   ```
-
-2. **Configure environment**
-   ```bash
-   cp .env.example .env
-   # Edit .env and add your APIFY_TOKEN
-   ```
-
-3. **Run the server**
-   ```bash
-   python main.py
-   ```
-   The backend will be available at `http://127.0.0.1:8000`
-
-### Extension Setup
-
-1. **Install Node dependencies**
-   ```bash
-   cd extension
-   npm install
-   ```
-
-2. **Build the extension**
-   ```bash
-   npm run build
-   ```
-
-3. **Load in Chrome**
-   - Open `chrome://extensions/`
-   - Enable "Developer mode"
-   - Click "Load unpacked"
-   - Select the `extension/dist` directory
-
-## 📊 How It Works
-
-### Phase 1: Price Audit Request
-User enters their current price and selects a currency in the side panel.
-
-### Phase 2: Multi-Region Scraping
-The backend triggers the Apify Actor to scrape the same URL from 3 locations:
-- **Brazil** (Android device)
-- **Japan** (iPhone device)
-- **Germany** (Windows/Chrome device)
-
-Each request uses a unique residential proxy and user agent to bypass geo-blocking.
-
-### Phase 3: Data Analysis
-The backend:
-1. Normalizes all prices to USD using real-time currency conversion
-2. Calculates the global minimum price
-3. Computes the **Discrimination Delta**: `(UserPrice - GlobalMin) / UserPrice`
-4. Assesses risk level based on delta percentage
-
-### Phase 4: Results Dashboard
-The extension displays:
-- User's normalized price
-- Global min/max prices
-- Discrimination delta percentage
-- Risk level indicator (LOW/MEDIUM/HIGH)
-- Regional price breakdown
-
-## 🔧 API Endpoints
-
-### POST /audit
-```json
-{
-  "target_url": "https://example.com/product",
-  "current_price": 99.99,
-  "currency": "USD"
-}
-```
-
-Response:
-```json
-{
-  "target_url": "https://example.com/product",
-  "user_price_usd": 99.99,
-  "global_min_price": 79.99,
-  "global_max_price": 129.99,
-  "discrimination_delta": 0.25,
-  "risk_level": "HIGH",
-  "results": [
-    {
-      "proxy_country": "Brazil",
-      "device": "Android",
-      "price": 399.99,
-      "currency": "BRL",
-      "normalized_price_usd": 79.99
-    },
-    ...
-  ]
-}
-```
-
-### GET /health
-Returns server status.
-
-### GET /currency-rates
-Returns current currency conversion rates.
-
-## 🎯 Risk Levels
-
-| Delta | Risk Level | Interpretation |
-|-------|-----------|-----------------|
-| < 5% | LOW | Fair pricing |
-| 5-15% | MEDIUM | Potential discrimination |
-| > 15% | HIGH | Likely price discrimination |
-
-## 🔐 Security Features
-
-- CORS configured for extension communication
-- Residential proxies prevent IP-based detection
-- User agent rotation bypasses device fingerprinting
-- Session pool management for realistic browsing patterns
-- FingerprintGenerator for anti-bot evasion
-
-## 📝 Configuration
-
-### Backend Environment Variables
-```bash
-APIFY_TOKEN=your_token_here
-BACKEND_HOST=127.0.0.1
-BACKEND_PORT=8000
-```
-
-### Apify Actor Configuration
-The actor uses:
-- PlaywrightCrawler for browser automation
-- SessionPool for session management
-- Residential proxies from Apify
-- Custom FingerprintGenerator for anti-detection
-
-## 🚦 Development
-
-### Run backend in development
 ```bash
 cd backend
-python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+pip install -r requirements.txt
 ```
 
-### Run extension in development
+Create a `.env` file:
+```
+APIFY_TOKEN=your_apify_token
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Run the server:
 ```bash
-cd extension
+python main.py
+```
+
+Backend runs at `http://127.0.0.1:8000`.
+
+### Frontend
+
+```bash
+cd frontend
+npm install
 npm run dev
 ```
 
-## 🧪 Testing
+Dashboard runs at `http://localhost:5173`.
 
-1. Navigate to a product page with pricing
-2. Open the Price Auditor side panel
-3. Enter your current price and currency
-4. Click "Scan for Discrimination"
-5. Monitor real-time status updates
-6. Review the Truth Dashboard
+## How It Works
 
-## 📦 Deployment
+### 1. Regional Flight Scraping
+Queries Google Flights via Apify's `johnvc/Google-Flights-Data-Scraper-Flight-and-Price-Search` actor across 5+ regions (US, GB, BR, IN, TR, etc.) on both Desktop and Mobile. Prices are normalized to USD for comparison.
 
-### Backend (Production)
+### 2. Regional Hotel Scraping
+Queries Google Hotels via Apify's `johnvc/google-hotels-search-scraper` actor across US, Brazil, and India. Returns hotel name, price, and a direct booking link.
+
+### 3. Arbitrage Detection
+- Finds the cheapest flight region and computes savings vs. the user's home region
+- Selects Budget / Mid / Luxury hotel tiers with the best regional price
+
+### 4. AI Itinerary (Gemini)
+Sends trip details, best flight, and hotel options to Gemini (`gemini-3.1-flash-lite-preview`) to generate a day-by-day itinerary with booking instructions.
+
+### 5. Dashboard Results
+- Savings banner with max arbitrage savings
+- Flight audit table with regional prices and a **✈ Book** link per row
+- Hotel cards with tier, price, discount %, and a **Book this hotel →** link
+- Collapsible day-by-day itinerary (rendered markdown)
+- Collapsible booking instructions (rendered markdown)
+
+## API Endpoints
+
+### `POST /plan-trip`
+Main endpoint. Accepts origin, destination, dates, duration, travelers, and currency. Returns full trip analysis including flight audit, hotel options, and Gemini itinerary.
+
+### `POST /audit`
+Price discrimination audit for a specific URL. Returns regional price breakdown and risk level (LOW / MEDIUM / HIGH).
+
+### `GET /health`
+Server health check.
+
+### `GET /currency-rates`
+Returns USD conversion rates used for normalization.
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `APIFY_TOKEN` | Apify API token for scraping actors |
+| `GEMINI_API_KEY` | Google Gemini API key for itinerary generation |
+
+## Development
+
 ```bash
+# Backend with auto-reload
 cd backend
-pip install gunicorn
-gunicorn -w 4 -b 0.0.0.0:8000 main:app
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
+
+# Frontend
+cd frontend
+npm run dev
 ```
 
-### Extension (Chrome Web Store)
-1. Prepare manifest v3 compliant package
-2. Create developer account on Chrome Web Store
-3. Upload extension and wait for review
-4. Publish once approved
+## Troubleshooting
 
-## 🐛 Troubleshooting
+**Port 8000 already in use:**
+```powershell
+netstat -ano | findstr :8000   # find PID
+taskkill /PID <pid> /F
+```
 
-**Backend not connecting:**
-- Ensure FastAPI server is running on `127.0.0.1:8000`
-- Check CORS configuration in `main.py`
-- Verify firewall allows localhost connections
+**Apify actor errors:**
+- Verify `APIFY_TOKEN` is set in `.env`
+- Check actor names in `main.py` match your Apify account
 
-**Apify actor failing:**
-- Verify APIFY_TOKEN is valid
-- Check actor name in main.py
-- Ensure actor is published and public
+**Gemini errors (429):**
+- Check your Gemini API quota at Google AI Studio
+- The app falls back to a static itinerary template if Gemini is unavailable
 
-**Extension not loading:**
-- Clear extension cache
-- Rebuild with `npm run build`
-- Check manifest.json for syntax errors
+## Legal Notice
 
-## 📚 Resources
-
-- [Chrome Extension Docs](https://developer.chrome.com/docs/extensions/)
-- [FastAPI Documentation](https://fastapi.tiangolo.com/)
-- [Apify SDK](https://sdk.apify.com/)
-- [React Documentation](https://react.dev/)
-
-## ⚖️ Legal Notice
-
-Price Auditor is intended for personal research and consumer protection. Always comply with:
-- Website terms of service
-- Local laws regarding web scraping
-- Apify's acceptable use policy
-
-## 📄 License
-
-MIT License - See LICENSE file for details
-
-## 👤 Author
-
-Built with ❤️ for consumer protection
+GATA is intended for personal research and consumer protection. Always comply with website terms of service, local laws regarding web scraping, and Apify's acceptable use policy.

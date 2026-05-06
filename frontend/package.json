@@ -1,5 +1,5 @@
 {
-  "name": "price-auditor-extension",
+  "name": "gata-dashboard",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
@@ -9,17 +9,18 @@
   },
   "dependencies": {
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "react-markdown": "^10.1.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.2.1",
-    "vite": "^5.0.8",
-    "tailwindcss": "^3.4.1",
-    "postcss": "^8.4.32",
-    "autoprefixer": "^10.4.16",
-    "typescript": "^5.3.3",
+    "@tailwindcss/typography": "^0.5.19",
     "@types/react": "^18.2.37",
     "@types/react-dom": "^18.2.15",
-    "@types/chrome": "^0.0.234"
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.8"
   }
 }

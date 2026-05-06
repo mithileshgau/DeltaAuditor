@@ -10,12 +10,10 @@ backend/env/
 backend/dist/
 backend/*.egg-info/
 
-# Extension
-extension/node_modules/
-extension/dist/
-extension/.vite/
-extension/*.log
-extension/pnpm-lock.yaml
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
 
 # Python
 __pycache__/
